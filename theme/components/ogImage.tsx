@@ -1,108 +1,143 @@
-// The picture a link to the site shows when shared (1200 × 630): the logo, the
-// page's title and description, and the three callout forms, on the README
-// banner's dark purple. A site can give its home page its own words (the user
-// guide shows the tagline there).
-// Drawn by Satori, which supports flexbox layouts only.
+// The picture a link to the site shows when shared (1200 × 630), drawn by
+// Satori (flexbox layouts only) for theme/shareImages.tsx:
+//   - a page: the logo and the site's name, the page's group of chapters, its
+//     title and description, and, on the right, the page's own picture (its
+//     banner, theme/banners/<page>.svg) on the band's dark purple; a page with
+//     no picture shows the brush there instead, faint;
+//   - the home page: the hero's heading, with its accent in purple, and the
+//     hero's picture (the window the home page shows).
+// The site's address is at the bottom, for apps that do not print it.
 
-import { readFileSync } from "node:fs"
-import path from "node:path"
+export const WIDTH = 1200
+export const HEIGHT = 630
 
 const INK = "#f5f2ff"
-const MUTED = "#cbb9e7"
+const MUTED = "#c9bce6"
+const ADDRESS = "rgba(201, 188, 230, 0.75)"
+const EYEBROW = "#cfc0ff"
+const ACCENT = "#b49cff"
 
-const icon = (body: string, color: string) =>
-  `data:image/svg+xml;base64,${Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`,
-  ).toString("base64")}`
+/** The band's purple in the dark theme (custom.scss: --cs-purple). */
+export const BAND = "168, 130, 255"
 
-const BULB = '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>'
-const FLAG = '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>'
-const STAR = '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>'
+/** The banner's box (its viewBox is 280 × 160), drawn at the right edge. */
+export const BANNER = { width: 700, viewWidth: 280, viewHeight: 160 }
 
-let logo: string | undefined
-function logoDataUri(): string {
-  if (!logo) {
-    const svg = readFileSync(path.join("quartz", "static", "logo.svg"))
-    logo = `data:image/svg+xml;base64,${svg.toString("base64")}`
-  }
-  return logo
-}
+export const svgUri = (svg: string) => `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`
+
+// The brush of the logo (Lucide's, ISC License), alone.
+const BRUSH = svgUri(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="rgb(${BAND})" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="m14.622 17.897-10.68-2.913"/><path d="M18.376 2.622a1 1 0 1 1 3.002 3.002L17.36 9.643a.5.5 0 0 0 0 .707l.944.944a2.41 2.41 0 0 1 0 3.408l-.944.944a.5.5 0 0 1-.707 0L8.354 7.348a.5.5 0 0 1 0-.707l.944-.944a2.41 2.41 0 0 1 3.408 0l.944.944a.5.5 0 0 0 .707 0z"/><path d="M9 8c-1.804 2.71-3.97 3.46-6.583 3.948a.507.507 0 0 0-.302.819l7.32 8.883a1 1 0 0 0 1.185.204C12.735 20.405 16 16.792 16 15"/></svg>`,
+)
 
 const clip = (text: string, max: number) =>
   text.length <= max ? text : `${text.slice(0, max).replace(/\s+\S*$/, "")}…`
 
-function Chip({ rgb, iconBody, text, wide }: { rgb: string; iconBody: string; text: string; wide?: boolean }) {
-  return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 10,
-        padding: wide ? "14px 22px" : "8px 18px",
-        borderRadius: wide ? 10 : 999,
-        backgroundColor: `rgba(${rgb}, 0.18)`,
-        color: `rgb(${rgb})`,
-        fontSize: wide ? 28 : 24,
-        fontWeight: 600,
-      }}
-    >
-      <img src={icon(iconBody, `rgb(${rgb})`)} width={wide ? 28 : 24} height={wide ? 28 : 24} />
-      {text}
-    </div>
-  )
-}
-
-interface ImageProps {
-  cfg: { pageTitle?: string; pageTitleSuffix?: string }
+export interface ShareImage {
+  /** The logo, as a data URI. */
+  logo: string
+  siteName: string
+  /** The site's address, without https:// */
+  address: string
+  /** Above the title: the page's group of chapters ("Styling"). */
+  eyebrow?: string
   title: string
-  description: string
-  fileData: { slug?: string }
+  /** The end of the title drawn in purple (the home page's "Your style."). */
+  accent?: string
+  description?: string
+  /** The page's banner, or the home page's picture, as a data URI. */
+  picture?: { src: string; kind: "banner" | "hero"; width: number; height: number }
 }
 
-export const ogImage = (home?: { heading: string; text: string }) => ({ cfg, title, description, fileData }: ImageProps) => {
-  const atHome = home && fileData.slug === "index"
-  const suffix = cfg.pageTitleSuffix ?? ""
-  const pageTitle = suffix && title.endsWith(suffix) ? title.slice(0, -suffix.length) : title
-  const heading = atHome ? home.heading : pageTitle
-  const text = atHome ? home.text : clip(description, 150)
+export function ShareImage({ logo, siteName, address, eyebrow, title, accent, description, picture }: ShareImage) {
+  const lead = accent && title.endsWith(accent) ? title.slice(0, -accent.length).trim() : title
+  const tail = accent && title.endsWith(accent) ? accent : undefined
+  const hero = picture?.kind === "hero"
+  // Two lines at most for the title, and three for the description.
+  const size = hero ? 68 : title.length > 26 ? 50 : title.length > 20 ? 56 : title.length > 14 ? 64 : 72
+  const textWidth = picture ? (hero ? 520 : 490) : 720
 
   return (
     <div
       style={{
         display: "flex",
-        flexDirection: "column",
+        position: "relative",
         width: "100%",
         height: "100%",
-        padding: "60px 72px",
-        backgroundColor: "#14101e",
-        backgroundImage:
-          "radial-gradient(circle at 78% 18%, rgba(107, 71, 194, 0.55), rgba(20, 16, 30, 0) 52%), linear-gradient(135deg, #1c142b 0%, #14101e 70%)",
         fontFamily: "Inter",
         color: INK,
+        backgroundColor: "#15101f",
+        backgroundImage: `radial-gradient(circle at 82% 50%, rgba(${BAND}, 0.26), rgba(21, 16, 31, 0) 48%), linear-gradient(135deg, #2a2040 0%, #1b1529 55%, #14101e 100%)`,
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-        <img src={logoDataUri()} width={68} height={68} />
-        <div style={{ fontSize: 30, fontWeight: 600, color: MUTED }}>{cfg.pageTitle ?? ""}</div>
+      {picture?.kind === "banner" && (
+        // Faded in from the left, where the text may reach it.
+        <img
+          src={picture.src}
+          width={picture.width}
+          height={picture.height}
+          style={{
+            position: "absolute",
+            right: 0,
+            top: 0,
+            maskImage: "linear-gradient(to right, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 1) 24%)",
+          }}
+        />
+      )}
+      {hero && picture && (
+        <img
+          src={picture.src}
+          width={610}
+          height={Math.round((610 * picture.height) / picture.width)}
+          style={{ position: "absolute", right: 28, top: 75 }}
+        />
+      )}
+      {!picture && (
+        <img src={BRUSH} width={440} height={440} style={{ position: "absolute", right: -10, top: 120, opacity: 0.12 }} />
+      )}
+
+      <div style={{ display: "flex", position: "absolute", left: 72, top: 60, alignItems: "center", gap: 18 }}>
+        <img src={logo} width={60} height={60} />
+        <div style={{ display: "flex", fontSize: 28, fontWeight: 600, color: MUTED }}>{siteName}</div>
       </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 22, marginTop: "auto" }}>
+
+      <div
+        style={{
+          display: "flex",
+          position: "absolute",
+          left: 72,
+          top: hero ? 190 : 168,
+          width: textWidth,
+          flexDirection: "column",
+          gap: hero ? 22 : 18,
+        }}
+      >
+        {eyebrow && (
+          <div style={{ display: "flex", fontSize: 22, fontWeight: 600, letterSpacing: 3, color: EYEBROW, textTransform: "uppercase" }}>
+            {eyebrow}
+          </div>
+        )}
         <div
           style={{
-            fontSize: heading.length > 34 ? 60 : 72,
+            display: "flex",
+            flexDirection: "column",
+            fontSize: size,
             fontWeight: 700,
-            letterSpacing: -2,
-            lineHeight: 1.06,
+            letterSpacing: hero ? -2 : -1.5,
+            lineHeight: hero ? 1.04 : 1.06,
           }}
         >
-          {heading}
+          <div style={{ display: "flex" }}>{lead}</div>
+          {tail && <div style={{ display: "flex", color: ACCENT }}>{tail}</div>}
         </div>
-        {text && <div style={{ fontSize: 29, lineHeight: 1.4, color: MUTED, maxWidth: 1000 }}>{text}</div>}
+        {description && (
+          <div style={{ display: "block", lineClamp: 3, fontSize: 26, lineHeight: 1.4, color: MUTED }}>
+            {clip(description, picture ? 120 : 160)}
+          </div>
+        )}
       </div>
-      <div style={{ display: "flex", alignItems: "center", gap: 16, marginTop: 44 }}>
-        <Chip rgb="180, 156, 255" iconBody={BULB} text="Heading callout" wide />
-        <Chip rgb="79, 209, 197" iconBody={FLAG} text="Inline" />
-        <Chip rgb="245, 166, 90" iconBody={STAR} text="Block callout" wide />
-      </div>
+
+      <div style={{ display: "flex", position: "absolute", left: 72, bottom: 54, fontSize: 24, color: ADDRESS }}>{address}</div>
     </div>
   )
 }

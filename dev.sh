@@ -47,6 +47,12 @@ node "$here/assemble.mjs" "$site" "$quartz"
 # Plugins are installed once; after adding one to quartz.config.yaml, run
 # `npm run install-plugins` in the quartz/ folder.
 if [[ ! -f "$quartz/.quartz/plugins/index.ts" ]]; then (cd "$quartz" && npm run install-plugins); fi
+# Satori draws the share pictures (theme/shareImages.tsx); it is not one of
+# Quartz's packages, so it is installed beside them, at the theme's version.
+satori="$(tr -d '[:space:]' < "$here/satori-version.txt")"
+if [[ "$(node -p "require('$quartz/node_modules/satori/package.json').version" 2>/dev/null)" != "$satori" ]]; then
+  (cd "$quartz" && npm install --no-save --no-audit --no-fund "satori@$satori")
+fi
 node "$here/prepare-content.mjs" "$site/site.json" "$site/source" "$quartz/content"
 node "$here/prepare-graph.mjs" "$quartz"
 

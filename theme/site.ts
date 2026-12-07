@@ -10,7 +10,6 @@
 // ones inside the Quartz folder.
 
 import { loadQuartzConfig, loadQuartzLayout } from "../quartz/plugins/loader/config-loader"
-import * as ExternalPlugin from "../.quartz/plugins"
 import ChapterNav from "./components/ChapterNav"
 import HomeHero from "./components/HomeHero"
 import NotFound from "./components/NotFound"
@@ -18,11 +17,12 @@ import PageActions from "./components/PageActions"
 import PageHeader from "./components/PageHeader"
 import SiteFooter from "./components/SiteFooter"
 import TableOfContents from "./components/TableOfContents"
-import { ogImage } from "./components/ogImage"
 import { ChapterCards } from "./chapterCards"
 import { FontPreload } from "./fontPreload"
 import { HeadingAnchors } from "./headingAnchors"
 import { LazyImages } from "./lazyImages"
+import { ShareImages } from "./shareImages"
+import { SiteIcons } from "./siteIcons"
 
 type Options<T extends (...args: never[]) => unknown> = NonNullable<Parameters<T>[0]>
 
@@ -31,7 +31,8 @@ export interface SiteOptions {
   repository: string
   /** Its default branch, for the "edit" and "history" links. */
   branch: string
-  /** The share picture of the home page: see components/ogImage.tsx. */
+  /** The share picture of the home page: the heading (its end in purple when
+   * it is the hero's accent), a line, and the hero's picture. See shareImages.tsx. */
   ogImage: { heading: string; text: string }
   /** Whether the home page's chapter lists become cards (chapterCards.ts). */
   chapterCards: boolean
@@ -48,16 +49,20 @@ export interface SiteOptions {
 export async function createSite(site: SiteOptions) {
   const { repository, branch } = site
 
-  // The picture shown when a page is shared. Must be set before loadQuartzConfig().
-  ExternalPlugin.CustomOgImages({ imageStructure: ogImage(site.ogImage) as never })
-
   const config = await loadQuartzConfig()
   config.plugins.transformers.push(
     ChapterCards({ cards: site.chapterCards }),
     HeadingAnchors(),
     LazyImages(),
     FontPreload(),
+    SiteIcons(),
   )
+
+  // The picture shown when a page is shared, in place of Quartz's og-image
+  // plugin (off in quartz.config.yaml): see shareImages.tsx.
+  const { heading, text } = site.ogImage
+  const accent = heading.endsWith(site.hero.titleAccent) ? site.hero.titleAccent : undefined
+  config.plugins.emitters.push(ShareImages({ home: { heading, accent, text, image: site.hero.image } }))
 
   // The page for an address that does not exist (404.html) is the site's own,
   // in place of Quartz's bare heading.

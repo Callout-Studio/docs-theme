@@ -28,8 +28,9 @@ import { chapterGroups } from "./chapters"
 const BANNERS = path.join("theme", "banners")
 const pictures = new Map<string, string | undefined>()
 
-/** The page's picture, as SVG markup, or undefined when it has none. */
-function pictureOf(slug: string): string | undefined {
+/** The page's picture, as SVG markup, or undefined when it has none. The share
+ * picture (shareImages.tsx) shows it too. */
+export function pictureOf(slug: string): string | undefined {
   if (!/^[\w-]+$/.test(slug)) return undefined
   if (!pictures.has(slug)) {
     const file = path.join(BANNERS, `${slug}.svg`)

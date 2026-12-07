@@ -99,6 +99,16 @@ jobs:
           node docs-theme/assemble.mjs site quartz
           (cd quartz && npm run install-plugins)
 
+      # The share pictures (theme/shareImages.tsx) are drawn by Satori, which is
+      # not one of Quartz's packages, and the text inside the home page's
+      # picture needs Inter, which the runner does not have.
+      - name: Install what the share pictures need
+        run: |
+          (cd quartz && npm install --no-save --no-audit --no-fund "satori@$(tr -d '[:space:]' < ../docs-theme/satori-version.txt)")
+          mkdir -p ~/.local/share/fonts
+          cp docs-theme/theme/share-fonts/*.ttf ~/.local/share/fonts/
+          fc-cache -f
+
       # The graph plugin would load d3 and pixi.js from a CDN on every visit.
       # They are fetched here, at pinned versions, and served from the site.
       - name: Serve the graph's libraries from the site

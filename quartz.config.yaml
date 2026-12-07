@@ -19,6 +19,8 @@
 # - each page's date is when it last changed in Callout-Studio/obsidian, which
 #   prepare-content.mjs writes into the page;
 # - no backlinks, RSS feed or CNAME file;
+# - the share pictures are the theme's own (theme/shareImages.tsx), not the
+#   og-image plugin's;
 # - the graph's libraries come from the site itself (prepare-graph.mjs), not from
 #   a CDN, so no visitor contacts a third party.
 configuration:
@@ -39,8 +41,8 @@ configuration:
   theme:
     cdnCaching: false
     # Inter is the font of Obsidian's own interface. The files are the site's
-    # own (theme/static/fonts, declared in theme/custom.scss); the weights here
-    # are what the share images (og-image) download when the site is built.
+    # own (theme/static/fonts, declared in theme/custom.scss); the share
+    # pictures have their own (theme/share-fonts).
     typography:
       header:
         name: Inter
@@ -151,8 +153,11 @@ plugins:
     enabled: true
   - source: "@quartz-community/favicon"
     enabled: true
+  # Off: theme/shareImages.tsx draws each page's share picture instead, as a
+  # JPEG with the page's banner (this one writes WebP, which LinkedIn and
+  # others do not show).
   - source: "@quartz-community/og-image"
-    enabled: true
+    enabled: false
   - source: "@quartz-community/cname"
     enabled: false
   - source: "@quartz-community/canvas-page"
