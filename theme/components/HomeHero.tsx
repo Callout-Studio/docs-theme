@@ -72,7 +72,7 @@ export default ((opts: Options) => {
         <div class="cs-hero-text">
           <p class="cs-hero-eyebrow">
             <Icon name="brush" class="cs-hero-brush" />
-            {opts.eyebrow}
+            <span>{opts.eyebrow}</span>
           </p>
           <h1 id="cs-hero-title">
             {opts.title} <span class="cs-hero-accent">{opts.titleAccent}</span>

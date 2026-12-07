@@ -27,6 +27,7 @@ import RailToggle from "./components/RailToggle"
 import { ScrollAreas } from "./components/ScrollArea"
 import SearchResults from "./components/SearchResults"
 import TableOfContents from "./components/TableOfContents"
+import Tooltip from "./components/Tooltip"
 import TopLayer from "./components/TopLayer"
 import { ChapterGroups } from "./chapterGroups"
 import { FontPreload } from "./fontPreload"
@@ -104,6 +105,7 @@ export async function createSite(site: SiteOptions) {
         Folds(),
         DragScroll(),
         GraphExtras({ title: site.graphTitle }),
+        Tooltip(),
       ],
       // The button that hides this column, then the table of contents, the
       // graph and the page's links, in groups. The table of contents is the

@@ -39,7 +39,9 @@ function ChapterLinks({ groups, slug, prefix }: { groups: ChapterGroup[]; slug: 
       {groups.map((group) =>
         group.title ? (
           <details class="cs-nav-group" data-group={group.id} open>
-            <summary id={`${prefix}-${group.id}`}>{group.title}</summary>
+            <summary id={`${prefix}-${group.id}`}>
+              <span class="cs-nav-group-title">{group.title}</span>
+            </summary>
             {links(group)}
           </details>
         ) : (

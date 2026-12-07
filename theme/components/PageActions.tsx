@@ -39,7 +39,7 @@ const Links = ({ links }: { links: Link[] }) => (
     {links.map((link) => (
       <a href={link.href}>
         <Icon name={link.icon} />
-        {link.text}
+        <span class="cs-link-text">{link.text}</span>
       </a>
     ))}
   </>

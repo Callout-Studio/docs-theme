@@ -302,10 +302,16 @@ article {
   flex-direction: column;
   align-items: flex-start;
   gap: 0.45rem;
-  // Two lines at most for the longest title, and room for the picture.
-  max-width: min(100%, 22rem);
+  // Room for the picture beside the title; where the picture is behind the
+  // text (below), the title has the whole band.
+  min-width: 0;
+  max-width: calc(100% - 9rem);
+  @container cs-band (max-width: 34rem) {
+    max-width: 100%;
+  }
   & .article-title {
-    font-size: clamp(1.55rem, 3.2vw, 2rem);
+    // Smaller in a narrow band, so a title fits on its one line.
+    font-size: clamp(1.25rem, 4.8cqi, 2rem);
     line-height: 1.12;
   }
   & .cs-band-eyebrow {
@@ -1882,6 +1888,7 @@ article details:not(.cs-nav-group) {
   --cs-hero-accent: #7750b8;
   position: relative;
   overflow: hidden;
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1912,7 +1919,8 @@ article details:not(.cs-nav-group) {
   flex-direction: column;
   align-items: center;
   gap: 1.1rem;
-  max-width: 34rem;
+  min-width: 0;
+  max-width: min(34rem, 100%);
 }
 
 .cs-hero-eyebrow {
@@ -1942,8 +1950,9 @@ article details:not(.cs-nav-group) {
 
 .cs-hero h1 {
   margin: 0;
-  font-size: clamp(2.3rem, 6vw, 3.4rem);
-  line-height: 1.05;
+  // Follows the panel's width, so the tagline fits on its one line.
+  font-size: min(3.4rem, 8cqi);
+  line-height: 1.2;
   letter-spacing: -0.035em;
   text-wrap: balance;
   color: var(--dark);
@@ -3351,5 +3360,109 @@ $cs-playing: ":where(a, button, summary, .cs-hero-eyebrow, .cs-chip)#{$cs-play}"
       --cs-nudge: translate(-1.5px, -1.5px);
       animation: cs-icon-nudge 0.5s $cs-in-out;
     }
+  }
+}
+
+// ---------------------------------------------------------------- one line
+
+// Titles and names stay on one line and are cut with "…"; the whole text is
+// then in a tooltip (theme/components/Tooltip.tsx, which lists the same
+// elements), on touch screens too.
+@mixin cs-one-line {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cs-nav .cs-nav-title,
+.cs-nav .cs-nav-group-title,
+.toc .toc-header,
+.toc .toc-content a,
+.cs-onpage li a,
+.cs-link-text,
+.cs-page-actions-rail .cs-rail-group h3,
+.sidebar.right .graph > h3,
+.page .cs-page-head .article-title,
+.cs-band-eyebrow,
+.cs-hero-eyebrow > span,
+.cs-hero h1,
+.page article :is(h1, h2, h3, h4, h5, h6),
+.search .card-title,
+.cs-graph-head > h2 {
+  @include cs-one-line;
+}
+
+.toc .toc-content a {
+  display: block;
+}
+.page .cs-page-head .article-title {
+  line-height: 1.25;
+}
+
+// A heading with its chain link: the text is cut, the link stays after it.
+.page article :is(h1, h2, h3, h4, h5, h6):has(> .cs-heading-text) {
+  display: flex;
+  align-items: center;
+}
+.cs-heading-text {
+  @include cs-one-line;
+}
+
+// The site's name: a block, so its text can be cut, with the logo in the line.
+.page-title {
+  min-width: 0;
+  & a {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    &::before {
+      display: inline-block;
+      margin-right: 0.6rem;
+      vertical-align: middle;
+    }
+  }
+}
+
+// The graph's heading lets clicks through to the graph; its title is hovered.
+.cs-graph-head > h2 {
+  pointer-events: auto;
+}
+
+// The tooltip: placed by the script, in pixels from the screen's corner.
+.cs-tooltip {
+  position: fixed;
+  inset: 0 auto auto 0;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(20rem, calc(100vw - 16px));
+  margin: 0;
+  padding: 0.35rem 0.65rem;
+  overflow: visible;
+  border: 1px solid transparent; // shows in forced-colors mode
+  border-radius: var(--cs-radius-small);
+  background: var(--dark);
+  color: var(--light);
+  box-shadow: var(--cs-shadow);
+  font: 500 0.8rem/1.35 var(--bodyFont);
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  // The arrow, on the side that faces the text.
+  &::after {
+    content: "";
+    position: absolute;
+    left: var(--cs-tip-arrow, 50%);
+    bottom: -4px;
+    width: 8px;
+    height: 8px;
+    margin-left: -4px;
+    background: var(--dark);
+    rotate: 45deg;
+  }
+  &[data-side="bottom"]::after {
+    bottom: auto;
+    top: -4px;
   }
 }

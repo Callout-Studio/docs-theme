@@ -7,6 +7,9 @@
 // For this link that preview would be the page the reader is already on, so the
 // class is dropped and no preview opens.
 //
+// The heading's own text is wrapped in a span: a long heading is cut with "…"
+// (custom.scss, "one line") and the link must stay beside it, not be cut away.
+//
 // A click on it only copies the link, without going to the section
 // (components/HeadingLink.tsx). Its icon is Lucide's link; each of its two
 // strokes gets pathLength="1", so its movement on hover ("icons that move" in
@@ -21,6 +24,18 @@ export const HeadingAnchors = (): QuartzTransformerPluginInstance => ({
   htmlPlugins() {
     return [
       () => (tree: Root) => {
+        visit(tree, "element", (node: Element) => {
+          if (!/^h[1-6]$/.test(node.tagName)) return
+          const isAnchor = (child: Element["children"][number]) =>
+            child.type === "element" && child.tagName === "a" && child.properties?.role === "anchor"
+          const anchor = node.children.find(isAnchor)
+          if (!anchor) return
+          const text = node.children.filter((child) => child !== anchor)
+          node.children = [
+            { type: "element", tagName: "span", properties: { className: ["cs-heading-text"] }, children: text },
+            anchor,
+          ]
+        })
         visit(tree, "element", (node: Element) => {
           if (node.tagName !== "a" || node.properties?.role !== "anchor") return
           delete node.properties.role
