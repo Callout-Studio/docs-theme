@@ -1,12 +1,12 @@
 // The docs' chapters, in reading order, and the groups the home page puts them in.
 //
 // The order is the order of the file names (01, 02, … 10, 11). The groups come
-// from the guide's README: theme/chapterCards.ts reads its "### Group" headings
+// from the guide's README: theme/chapterGroups.ts reads its "### Group" headings
 // and the chapter tables under them, and keeps them on the home page's data as
 // `chapterGroups`. A site whose README has no groups gets one list.
 
 import type { QuartzPluginData } from "../../quartz/plugins/vfile"
-import type { ChapterGroupData } from "../chapterCards"
+import type { ChapterGroupData } from "../chapterGroups"
 
 export interface Chapter {
   slug: string

@@ -3,6 +3,10 @@
 // custom.scss), and stays folded on the next page. It is rendered into the page itself (Quartz's Explorer is drawn by
 // a script), so it is there before any script runs and for every reader.
 //
+// Above phone width the site's name and the search box stay at the top of the
+// column, and the list scrolls under them in a box of its own (ScrollArea.tsx),
+// fading out at an edge where there are more chapters beyond it.
+//
 // On a phone the list is in a drawer that a menu button opens: a modal
 // <dialog> holding a sideways scroller with two snap points, so the drawer
 // follows a swipe and settles open or closed.
@@ -10,6 +14,8 @@
 import type { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "../../quartz/components/types"
 import { resolveRelative, type FullSlug } from "../../quartz/util/path"
 import { chapterGroups, type ChapterGroup } from "./chapters"
+import { Icon } from "./icons"
+import { REVEAL_IN_SCROLL_AREA, ScrollArea } from "./ScrollArea"
 
 function ChapterLinks({ groups, slug, prefix }: { groups: ChapterGroup[]; slug: FullSlug; prefix: string }) {
   const links = (group: ChapterGroup) => (
@@ -56,22 +62,20 @@ const ChapterNav: QuartzComponent = ({ fileData, allFiles }: QuartzComponentProp
         aria-expanded="false"
         aria-controls="cs-drawer"
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 6h16M4 12h16M4 18h16" />
-        </svg>
+        <Icon name="menu" />
       </button>
-      <nav class="cs-nav cs-nav-sidebar" aria-label="Chapters">
-        <ChapterLinks groups={groups} slug={slug} prefix="cs-nav" />
-      </nav>
+      <ScrollArea class="cs-nav-scroll">
+        <nav class="cs-nav cs-nav-sidebar" aria-label="Chapters">
+          <ChapterLinks groups={groups} slug={slug} prefix="cs-nav" />
+        </nav>
+      </ScrollArea>
       <dialog class="cs-drawer" id="cs-drawer" aria-labelledby="cs-drawer-title">
         <div class="cs-drawer-scroller">
           <div class="cs-drawer-sheet">
             <div class="cs-drawer-head">
               <span id="cs-drawer-title">Chapters</span>
               <button type="button" class="cs-drawer-close" aria-label="Close the chapter list" autofocus>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M18 6 6 18M6 6l12 12" />
-                </svg>
+                <Icon name="close" />
               </button>
             </div>
             <nav class="cs-nav" aria-labelledby="cs-drawer-title">
@@ -97,6 +101,8 @@ ChapterNav.afterDOMLoaded = `
   }
   const cleanup = (fn) => window.addCleanup ? window.addCleanup(fn) : undefined
 
+  ${REVEAL_IN_SCROLL_AREA}
+
   function setupGroups() {
     // The page arrives with every group open and the groups you had folded are
     // closed here, so for two frames the lists must not animate (custom.scss).
@@ -120,6 +126,9 @@ ChapterNav.afterDOMLoaded = `
       group.addEventListener("toggle", onToggle)
       cleanup(() => group.removeEventListener("toggle", onToggle))
     }
+    // The chapter you are on is in view, however long the list.
+    const current = document.querySelector(".cs-nav-sidebar [aria-current='page']")
+    if (current) reveal(current, false)
   }
 
   function setupDrawer() {
@@ -195,17 +204,6 @@ ChapterNav.afterDOMLoaded = `
     })
   }
 
-  // A wide table scrolls inside its own box; let the keyboard reach it.
-  function labelWideTables() {
-    for (const box of document.querySelectorAll("article .table-container")) {
-      if (box.scrollWidth > box.clientWidth + 1) {
-        box.tabIndex = 0
-        box.setAttribute("role", "region")
-        box.setAttribute("aria-label", "Table, scrolls sideways")
-      }
-    }
-  }
-
   // The search box shows its shortcut the way this computer writes it.
   const apple = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
   document.documentElement.dataset.csPlatform = apple ? "apple" : "other"
@@ -213,7 +211,6 @@ ChapterNav.afterDOMLoaded = `
   document.addEventListener("nav", () => {
     setupGroups()
     setupDrawer()
-    labelWideTables()
   })
 })()
 `

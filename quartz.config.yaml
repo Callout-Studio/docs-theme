@@ -8,9 +8,11 @@
 #   purple) and fonts (Inter and JetBrains Mono, served from the site itself,
 #   so no visitor contacts Google) are the same for both;
 # - the site's own look and components, in theme/ (see theme/site.ts): the
-#   chapter list replaces Quartz's Explorer, the site's own footer Quartz's, and
-#   the page header (chapter, title, reading time, date) its breadcrumbs, title
-#   and date line;
+#   chapter list replaces Quartz's Explorer, and the page header (chapter,
+#   title, reading time, date) its breadcrumbs, title and date line; there is no
+#   footer;
+# - always dark, with no switch (theme/components/DarkOnly.tsx); the light
+#   colors below are kept;
 # - no analytics;
 # - Markdown is read the way GitHub reads it, since the docs are written for
 #   GitHub: a single line break is a space, quotes stay straight, and
@@ -99,6 +101,8 @@ plugins:
         light: github-light
         dark: github-dark
       keepBackground: false
+      # The copy button of a code block is the site's own (theme/components/CodeCopy.tsx).
+      clipboard: false
     order: 20
   - source: "@quartz-community/github-flavored-markdown"
     enabled: true
@@ -178,10 +182,40 @@ plugins:
       priority: 50
   # In the right-hand column, right after the table of contents (theme/site.ts
   # orders the column). Its two libraries are served from the site, not from a
-  # CDN: see prepare-graph.mjs.
+  # CDN: see prepare-graph.mjs. The plugin's version is graph-version.txt (newer
+  # than the one Quartz brings), its colors and window are in theme/custom.scss
+  # ("graph"), and the full graph's title, legend and opening zoom in
+  # theme/components/GraphExtras.tsx.
+  # The names show only on hover, or when zoomed in: opacityScale is from which
+  # zoom (higher: sooner).
   - source: "@quartz-community/graph"
     enabled: true
     # A site can set its own options (site.json → quartz.plugins).
+    options:
+      # The small one in the column: the page, and the pages it links to and
+      # that link to it.
+      localGraph:
+        depth: 1
+        scale: 1
+        repelForce: 2
+        linkDistance: 90
+        fontSize: 0.65
+        opacityScale: 1
+        showTags: false
+        focusOnHover: true
+      # The full one (the button in the small one's corner): every page.
+      globalGraph:
+        scale: 1
+        repelForce: 1.8
+        centerForce: 0.3
+        linkDistance: 60
+        fontSize: 0.8
+        opacityScale: 1
+        showTags: false
+        focusOnHover: true
+        # Off: it pushes the pages into a ring, and a small site comes out as an
+        # arc with a hole in the middle.
+        enableRadial: false
     layout:
       position: right
       priority: 40
@@ -223,10 +257,9 @@ plugins:
     layout:
       position: left
       priority: 10
-  # In the footer slot: theme/site.ts hands it to theme/components/SiteFooter.tsx,
-  # which draws its own button and keeps Quartz's script for the switch.
+  # Off: the site is always dark, with no switch (theme/components/DarkOnly.tsx).
   - source: "@quartz-community/darkmode"
-    enabled: true
+    enabled: false
     layout:
       position: footer
       priority: 40
@@ -253,7 +286,7 @@ plugins:
     layout:
       position: afterBody
       priority: 10
-  # Replaced by theme/components/SiteFooter.tsx (its links are in each site's quartz.ts).
+  # Off: the site has no footer.
   - source: "@quartz-community/footer"
     enabled: false
     layout:
@@ -306,10 +339,12 @@ plugins:
       priority: 50
       display: all
 layout:
-  # The chapter list is taller than a screen: the left sidebar scrolls on its
-  # own, and the table of contents stays in view.
+  # Both columns are exactly one screen tall, and what is long scrolls inside
+  # them (theme/components/ScrollArea.tsx): on the left the chapter list, under
+  # the site's name and the search box, which stay put; on the right the table
+  # of contents.
   sidebars:
-    left: scroll
+    left: fit
     right: fit
   groups:
     toolbar:

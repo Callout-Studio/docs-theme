@@ -47,11 +47,15 @@ node "$here/assemble.mjs" "$site" "$quartz"
 # Plugins are installed once; after adding one to quartz.config.yaml, run
 # `npm run install-plugins` in the quartz/ folder.
 if [[ ! -f "$quartz/.quartz/plugins/index.ts" ]]; then (cd "$quartz" && npm run install-plugins); fi
-# Satori draws the share pictures (theme/shareImages.tsx); it is not one of
-# Quartz's packages, so it is installed beside them, at the theme's version.
+# Two packages at the theme's versions, installed beside Quartz's: Satori, which
+# draws the share pictures (theme/shareImages.tsx) and is not one of Quartz's
+# packages, and the graph plugin, newer than the one Quartz brings. In one
+# install: an install with --no-save removes what an earlier one added.
 satori="$(tr -d '[:space:]' < "$here/satori-version.txt")"
-if [[ "$(node -p "require('$quartz/node_modules/satori/package.json').version" 2>/dev/null)" != "$satori" ]]; then
-  (cd "$quartz" && npm install --no-save --no-audit --no-fund "satori@$satori")
+graph="$(tr -d '[:space:]' < "$here/graph-version.txt")"
+version() { node -p "require('$quartz/node_modules/$1/package.json').version" 2>/dev/null; }
+if [[ "$(version satori)" != "$satori" || "$(version @quartz-community/graph)" != "$graph" ]]; then
+  (cd "$quartz" && npm install --no-save --no-audit --no-fund "satori@$satori" "@quartz-community/graph@$graph")
 fi
 node "$here/prepare-content.mjs" "$site/site.json" "$site/source" "$quartz/content"
 node "$here/prepare-graph.mjs" "$quartz"

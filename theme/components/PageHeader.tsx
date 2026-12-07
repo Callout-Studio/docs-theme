@@ -22,6 +22,7 @@ import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
 import type { FullSlug } from "../../quartz/util/path"
 import { chapterGroups } from "./chapters"
+import { Icon } from "./icons"
 
 // Where the pictures are, from the folder Quartz is built in (assemble.mjs
 // copies theme/, and the site's own theme/banners/, to quartz/theme/).
@@ -39,16 +40,6 @@ export function pictureOf(slug: string): string | undefined {
   return pictures.get(slug)
 }
 
-// Lucide icons (ISC License).
-const ICON = {
-  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
-  history:
-    '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
-}
-
-const Icon = ({ name }: { name: keyof typeof ICON }) => (
-  <svg viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ICON[name] }} />
-)
 
 interface TocEntry {
   depth: number
@@ -152,15 +143,17 @@ export default ((opts: Options) => {
 
   // Runs on every page view: Quartz fires "nav" after the first load and after
   // each in-site navigation, and window.addCleanup undoes the listeners first.
-  // Choosing a section closes the list, so it does not stay open over the page
-  // once the page has scrolled there.
+  // Choosing a section closes the list (sliding shut, Folds.tsx), so it does not
+  // stay open over the page once the page has scrolled there.
   PageHeader.afterDOMLoaded = `
 (() => {
   document.addEventListener("nav", () => {
     const list = document.querySelector(".cs-page-head .cs-onpage")
     if (!list) return
     const onClick = (event) => {
-      if (event.target instanceof Element && event.target.closest("a")) list.open = false
+      if (!(event.target instanceof Element) || !event.target.closest("a") || !list.open) return
+      if (window.csToggleDetails) window.csToggleDetails(list)
+      else list.open = false
     }
     list.addEventListener("click", onClick)
     if (window.addCleanup) window.addCleanup(() => list.removeEventListener("click", onClick))

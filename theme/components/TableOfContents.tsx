@@ -4,10 +4,15 @@
 //   - Quartz's is a button that folds the list, and here it always stays open;
 //   - Quartz's script marks every heading above the bottom of the screen, so
 //     the first entry stays marked all the way down the page. This one marks
-//     the section you are reading, and when the list is longer than its box it
-//     scrolls to keep that entry in view.
+//     the section you are reading.
+//
+// The list is shown whole when there is room for it. When it is longer than its
+// share of the column, it scrolls in a box of its own (ScrollArea.tsx), fading
+// out at an edge with more beyond it, and the script scrolls it to keep the
+// marked entry in view.
 
 import type { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "../../quartz/components/types"
+import { REVEAL_IN_SCROLL_AREA, ScrollArea } from "./ScrollArea"
 
 interface TocEntry {
   depth: number
@@ -23,15 +28,17 @@ const TableOfContents: QuartzComponent = ({ fileData }: QuartzComponentProps) =>
       <h3 class="toc-header" id="cs-toc-title">
         Table of contents
       </h3>
-      <ul class="toc-content">
-        {toc.map((entry) => (
-          <li class={`depth-${entry.depth}`}>
-            <a href={`#${entry.slug}`} data-for={entry.slug}>
-              {entry.text}
-            </a>
-          </li>
-        ))}
-      </ul>
+      <ScrollArea>
+        <ul class="toc-content">
+          {toc.map((entry) => (
+            <li class={`depth-${entry.depth}`}>
+              <a href={`#${entry.slug}`} data-for={entry.slug}>
+                {entry.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </ScrollArea>
     </nav>
   )
 }
@@ -40,6 +47,8 @@ const TableOfContents: QuartzComponent = ({ fileData }: QuartzComponentProps) =>
 // each in-site navigation, and window.addCleanup undoes the listeners first.
 TableOfContents.afterDOMLoaded = `
 (() => {
+  ${REVEAL_IN_SCROLL_AREA}
+
   function setup() {
     const list = document.querySelector(".toc .toc-content")
     if (!list) return
@@ -50,16 +59,8 @@ TableOfContents.afterDOMLoaded = `
 
     let marked = -2
     let frame
-
-    // Scrolls the list, never the page, so that the entry is in the middle.
-    function reveal(link) {
-      const box = list.getBoundingClientRect()
-      const item = link.getBoundingClientRect()
-      if (item.top >= box.top + 8 && item.bottom <= box.bottom - 8) return
-      const top = list.scrollTop + item.top - box.top - (box.height - item.height) / 2
-      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      list.scrollTo({ top, behavior: calm ? "auto" : "smooth" })
-    }
+    // When the page loads the list jumps to the section; after that it glides.
+    let smooth = false
 
     function update() {
       frame = undefined
@@ -86,7 +87,8 @@ TableOfContents.afterDOMLoaded = `
         if (i === index) entry.link.setAttribute("aria-current", "location")
         else entry.link.removeAttribute("aria-current")
       })
-      if (index >= 0) reveal(entries[index].link)
+      if (index >= 0) reveal(entries[index].link, smooth)
+      smooth = true
     }
 
     const request = () => {

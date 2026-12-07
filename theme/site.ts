@@ -11,13 +11,24 @@
 
 import { loadQuartzConfig, loadQuartzLayout } from "../quartz/plugins/loader/config-loader"
 import ChapterNav from "./components/ChapterNav"
+import CodeCopy from "./components/CodeCopy"
+import DarkOnly from "./components/DarkOnly"
+import DragScroll from "./components/DragScroll"
+import FocusRing from "./components/FocusRing"
+import Folds from "./components/Folds"
+import GraphExtras from "./components/GraphExtras"
+import HeadingLink from "./components/HeadingLink"
 import HomeHero from "./components/HomeHero"
+import IconMotion from "./components/IconMotion"
 import NotFound from "./components/NotFound"
 import PageActions from "./components/PageActions"
 import PageHeader from "./components/PageHeader"
-import SiteFooter from "./components/SiteFooter"
+import RailToggle from "./components/RailToggle"
+import { ScrollAreas } from "./components/ScrollArea"
+import SearchResults from "./components/SearchResults"
 import TableOfContents from "./components/TableOfContents"
-import { ChapterCards } from "./chapterCards"
+import TopLayer from "./components/TopLayer"
+import { ChapterGroups } from "./chapterGroups"
 import { FontPreload } from "./fontPreload"
 import { HeadingAnchors } from "./headingAnchors"
 import { LazyImages } from "./lazyImages"
@@ -34,16 +45,17 @@ export interface SiteOptions {
   /** The share picture of the home page: the heading (its end in purple when
    * it is the hero's accent), a line, and the hero's picture. See shareImages.tsx. */
   ogImage: { heading: string; text: string }
-  /** Whether the home page's chapter lists become cards (chapterCards.ts). */
-  chapterCards: boolean
+  /** Whether the home page leaves out its chapter tables, which the chapter
+   * list beside every page shows anyway (chapterGroups.ts). */
+  hideChapterTables: boolean
+  /** The full graph's title, above its legend: "Map of the guide". */
+  graphTitle: string
   /** The page for an address that does not exist: see components/NotFound.tsx. */
   notFound: Omit<Options<typeof NotFound>, "repository">
   /** The site's own group of links in the right-hand column. */
   rail: NonNullable<Options<typeof PageActions>["extra"]>
   /** The top of the home page: see components/HomeHero.tsx. */
   hero: Options<typeof HomeHero>
-  /** The footer, without the light and dark switch, which it gets here. */
-  footer: Omit<Options<typeof SiteFooter>, "toggle">
 }
 
 export async function createSite(site: SiteOptions) {
@@ -51,7 +63,7 @@ export async function createSite(site: SiteOptions) {
 
   const config = await loadQuartzConfig()
   config.plugins.transformers.push(
-    ChapterCards({ cards: site.chapterCards }),
+    ChapterGroups({ hideOnHome: site.hideChapterTables }),
     HeadingAnchors(),
     LazyImages(),
     FontPreload(),
@@ -72,18 +84,32 @@ export async function createSite(site: SiteOptions) {
   }
 
   // The layout quartz.config.yaml builds, with the site's components added.
-  // The footer slot there holds only Quartz's light and dark switch, whose
-  // script SiteFooter uses for the button it draws at the end of its row.
+  // The components that only bring a script (they draw nothing) go at the end
+  // of the left column, once each. There is no footer.
   const base = await loadQuartzLayout()
-  const [toggle] = base.defaults.footer ?? []
   const layout = await loadQuartzLayout({
     defaults: {
-      left: [...(base.defaults.left ?? []), ChapterNav()],
-      // The table of contents, then the graph, then the page's links, in
-      // groups. The table of contents is the site's own
-      // (components/TableOfContents.tsx): Quartz's, which its plugin places by
-      // itself, is left out.
+      left: [
+        ...(base.defaults.left ?? []),
+        ChapterNav(),
+        DarkOnly(),
+        FocusRing(),
+        TopLayer(),
+        SearchResults(),
+        ScrollAreas(),
+        IconMotion(),
+        CodeCopy(),
+        HeadingLink(),
+        Folds(),
+        DragScroll(),
+        GraphExtras({ title: site.graphTitle }),
+      ],
+      // The button that hides this column, then the table of contents, the
+      // graph and the page's links, in groups. The table of contents is the
+      // site's own (components/TableOfContents.tsx): Quartz's, which its plugin
+      // places by itself, is left out.
       right: [
+        RailToggle(),
         TableOfContents(),
         ...(base.defaults.right ?? []).filter((component) => component.name !== "TableOfContents"),
         PageActions({ repository, branch, place: "rail", extra: site.rail }),
@@ -98,7 +124,7 @@ export async function createSite(site: SiteOptions) {
         // The same links under the article, for widths with no right-hand column.
         PageActions({ repository, branch, place: "end" }),
       ],
-      footer: [SiteFooter({ ...site.footer, toggle })],
+      footer: [],
     },
   })
 

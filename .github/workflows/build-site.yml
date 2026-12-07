@@ -101,10 +101,16 @@ jobs:
 
       # The share pictures (theme/shareImages.tsx) are drawn by Satori, which is
       # not one of Quartz's packages, and the text inside the home page's
-      # picture needs Inter, which the runner does not have.
-      - name: Install what the share pictures need
+      # picture needs Inter, which the runner does not have. The graph plugin
+      # comes at a newer version than the one Quartz brings (graph-version.txt:
+      # faster, and its colors set in CSS); drop it from here once Quartz brings
+      # that version or a newer one. Both in one install: an install with
+      # --no-save removes what an earlier one added.
+      - name: Install what the share pictures and the graph need
         run: |
-          (cd quartz && npm install --no-save --no-audit --no-fund "satori@$(tr -d '[:space:]' < ../docs-theme/satori-version.txt)")
+          (cd quartz && npm install --no-save --no-audit --no-fund \
+            "satori@$(tr -d '[:space:]' < ../docs-theme/satori-version.txt)" \
+            "@quartz-community/graph@$(tr -d '[:space:]' < ../docs-theme/graph-version.txt)")
           mkdir -p ~/.local/share/fonts
           cp docs-theme/theme/share-fonts/*.ttf ~/.local/share/fonts/
           fc-cache -f

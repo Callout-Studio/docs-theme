@@ -6,6 +6,11 @@
 // Quartz shows a page preview when the pointer rests on any "internal" link.
 // For this link that preview would be the page the reader is already on, so the
 // class is dropped and no preview opens.
+//
+// A click on it only copies the link, without going to the section
+// (components/HeadingLink.tsx). Its icon is Lucide's link; each of its two
+// strokes gets pathLength="1", so its movement on hover ("icons that move" in
+// custom.scss) can shorten them without knowing their length.
 
 import type { Element, Root } from "hast"
 import { visit } from "unist-util-visit"
@@ -20,8 +25,19 @@ export const HeadingAnchors = (): QuartzTransformerPluginInstance => ({
           if (node.tagName !== "a" || node.properties?.role !== "anchor") return
           delete node.properties.role
           node.properties.ariaHidden = "true"
+          node.properties.title = "Copy the link to this section"
           const classes = node.properties.className
-          if (Array.isArray(classes)) node.properties.className = classes.filter((c) => c !== "internal")
+          node.properties.className = [
+            ...(Array.isArray(classes) ? classes.filter((c) => c !== "internal") : []),
+            "cs-heading-link",
+          ]
+          for (const svg of node.children) {
+            if (svg.type !== "element" || svg.tagName !== "svg") continue
+            svg.properties.dataIcon = "link"
+            for (const path of svg.children) {
+              if (path.type === "element" && path.tagName === "path") path.properties.pathLength = 1
+            }
+          }
         })
       },
     ]

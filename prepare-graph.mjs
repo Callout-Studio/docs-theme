@@ -10,7 +10,8 @@
 //      plugins,
 //   2. puts the files into Quartz's static folder (served as static/vendor/),
 //      with their licenses,
-//   3. points the plugin at them, and stops the build if the plugin still
+//   3. points the plugin at them (the addresses below are the ones the
+//      plugin's version in graph-version.txt writes), and stops the build if the plugin still
 //      mentions the CDN afterwards (an update of the plugin that changes its
 //      code must not quietly bring the CDN back).
 //
@@ -22,8 +23,8 @@ import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 
 const LIBRARIES = [
-  { pkg: "d3", version: "7.9.2", file: "dist/d3.min.js", as: "d3.min.js", cdn: "https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js" },
-  { pkg: "pixi.js", version: "8.23.0", file: "dist/pixi.min.js", as: "pixi.min.js", cdn: "https://cdn.jsdelivr.net/npm/pixi.js@8/dist/pixi.js" },
+  { pkg: "d3", version: "7.9.2", file: "dist/d3.min.js", as: "d3.min.js", cdn: "https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js" },
+  { pkg: "pixi.js", version: "8.23.0", file: "dist/pixi.min.js", as: "pixi.min.js", cdn: "https://cdn.jsdelivr.net/npm/pixi.js@8.23.0/dist/pixi.min.js" },
 ]
 
 const quartz = resolve(process.argv[2] ?? "")

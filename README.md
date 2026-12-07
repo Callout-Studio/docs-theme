@@ -23,7 +23,7 @@ To rebuild a site by hand, open **Actions → Build and deploy → Run workflow*
 
 | File | What it does |
 | --- | --- |
-| [`theme/`](theme) | The stylesheet, the components (home-page top, page header, chapter list, table of contents, page links, footer, 404 page, share picture), the Markdown transforms, the logo and the fonts. |
+| [`theme/`](theme) | The stylesheet, the components (home-page top, page header, chapter list, table of contents, page links, 404 page, share picture, and the scripts behind search, code copying, link copying, folding, the graph's legend and the icons' movement), the Markdown transforms, the logo and the fonts. The site is always dark and has no footer. |
 | [`theme/shareImages.tsx`](theme/shareImages.tsx) | The picture each page shows when a link to it is shared: a JPEG drawn at every build from [`components/ogImage.tsx`](theme/components/ogImage.tsx), with the page's title, description, group and banner. It needs [Satori](https://github.com/vercel/satori), installed by the deploy workflow and `dev.sh` at the version in [`satori-version.txt`](satori-version.txt), and the Inter files in [`theme/share-fonts/`](theme/share-fonts). |
 | [`theme/static/logo.svg`](theme/static/logo.svg) | The logo, the GitHub organization's picture on a rounded tile. `icon.png` (the browser tab's icon) and `apple-touch-icon.png` are made from it, and `--cs-logo` in `custom.scss` is a copy of it: change all four together. |
 | [`theme/site.ts`](theme/site.ts) | Places the components in Quartz's layout. A site's `quartz.ts` calls it with its own texts and links. |
@@ -31,6 +31,7 @@ To rebuild a site by hand, open **Actions → Build and deploy → Run workflow*
 | [`assemble.mjs`](assemble.mjs) | Puts one site together inside a Quartz folder: this theme, the site's own files over it, and the site's `quartz.config.yaml` (this one plus the `quartz` part of its `site.json`). |
 | [`prepare-content.mjs`](prepare-content.mjs) | Turns a docs folder into Quartz pages: titles, links and alerts, live results under examples marked `preview`, and redirects for renamed pages. The text itself is not changed. |
 | [`prepare-graph.mjs`](prepare-graph.mjs) | Serves the graph's two libraries from the site instead of a CDN. |
+| [`graph-version.txt`](graph-version.txt) | The graph plugin's version, newer than the one Quartz brings; installed by the deploy workflow and `dev.sh`. |
 | [`quartz-version.txt`](quartz-version.txt) | The Quartz version the theme is built for. |
 | [`dev.sh`](dev.sh) | The local preview. |
 
