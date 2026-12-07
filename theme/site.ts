@@ -43,8 +43,9 @@ export interface SiteOptions {
   /** Its default branch, for the "edit" and "history" links. */
   branch: string
   /** The share picture of the home page: the heading (its end in purple when
-   * it is the hero's accent), a line, and the hero's picture. See shareImages.tsx. */
-  ogImage: { heading: string; text: string }
+   * it is the hero's accent) and the hero's picture. See shareImages.tsx.
+   * `text` is no longer drawn: the chat app prints the page's description. */
+  ogImage: { heading: string; text?: string }
   /** Whether the home page leaves out its chapter tables, which the chapter
    * list beside every page shows anyway (chapterGroups.ts). */
   hideChapterTables: boolean
@@ -72,9 +73,9 @@ export async function createSite(site: SiteOptions) {
 
   // The picture shown when a page is shared, in place of Quartz's og-image
   // plugin (off in quartz.config.yaml): see shareImages.tsx.
-  const { heading, text } = site.ogImage
+  const { heading } = site.ogImage
   const accent = heading.endsWith(site.hero.titleAccent) ? site.hero.titleAccent : undefined
-  config.plugins.emitters.push(ShareImages({ home: { heading, accent, text, image: site.hero.image } }))
+  config.plugins.emitters.push(ShareImages({ home: { heading, accent, image: site.hero.image } }))
 
   // The page for an address that does not exist (404.html) is the site's own,
   // in place of Quartz's bare heading.

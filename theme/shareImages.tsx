@@ -1,7 +1,7 @@
 // The picture each page shows when a link to it is shared (its Open Graph
 // image): <page>-og-image.jpg, drawn from components/ogImage.tsx every time
-// the site is built, so it always has the page's current title, description,
-// group and banner. A new chapter with a banner gets a picture with that
+// the site is built, so it always has the page's current title, group and
+// banner. A new chapter with a banner gets a picture with that
 // banner, with nothing else to do.
 //
 // It takes the place of Quartz's og-image plugin (off in quartz.config.yaml),
@@ -23,15 +23,14 @@ import type { QuartzEmitterPluginInstance } from "../quartz/plugins/types"
 import type { QuartzPluginData } from "../quartz/plugins/vfile"
 import type { BuildCtx } from "../quartz/util/ctx"
 import { write } from "../quartz/plugins/emitters/helpers"
-import { unescapeHTML } from "../quartz/util/escape"
 import type { FullSlug } from "../quartz/util/path"
 import { chapterGroups } from "./components/chapters"
 import { pictureOf } from "./components/PageHeader"
 import { BAND, BANNER, HEIGHT, ShareImage, WIDTH, svgUri } from "./components/ogImage"
 
 export interface ShareImagesOptions {
-  /** The home page's picture: the hero's heading (its accent in purple), a line, and the hero's picture. */
-  home: { heading: string; accent?: string; text: string; image?: string }
+  /** The home page's picture: the hero's heading (its accent in purple) and the hero's picture. */
+  home: { heading: string; accent?: string; image?: string }
 }
 
 /** The page whose picture a page without its own uses (a folder page, "Not found"). */
@@ -106,22 +105,18 @@ async function render(ctx: BuildCtx, page: QuartzPluginData, allFiles: QuartzPlu
   const slug = page.slug as string
   const cfg = ctx.cfg.configuration
   const { fonts, logo } = load()
-  const site = { logo, siteName: cfg.pageTitle, address: cfg.baseUrl ?? "" }
+  const site = { logo, siteName: cfg.pageTitle }
 
   let image: ShareImage
   if (slug === HOME) {
-    const { heading, accent, text, image: picture } = opts.home
-    image = { ...site, title: heading, accent, description: text, picture: picture ? hero(picture) : undefined }
+    const { heading, accent, image: picture } = opts.home
+    image = { ...site, title: heading, accent, picture: picture ? hero(picture) : undefined }
   } else {
-    // The same words as the page's <head> (Quartz's Head.tsx).
-    const description =
-      page.frontmatter?.socialDescription ?? page.frontmatter?.description ?? unescapeHTML(page.description?.trim() ?? "")
     const picture = pictureOf(slug)
     image = {
       ...site,
       eyebrow: chapterGroups(allFiles).find((group) => group.chapters.some((chapter) => chapter.slug === slug))?.title,
       title: String(page.frontmatter?.title ?? ""),
-      description: String(description ?? ""),
       picture: picture ? banner(picture) : undefined,
     }
   }
