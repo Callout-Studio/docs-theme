@@ -54,8 +54,10 @@ export interface SiteOptions {
   graphTitle: string
   /** The page for an address that does not exist: see components/NotFound.tsx. */
   notFound: Omit<Options<typeof NotFound>, "repository">
-  /** The site's own group of links in the right-hand column. */
-  rail: NonNullable<Options<typeof PageActions>["extra"]>
+  /** The site's own group of links in the right-hand column, if it has one. */
+  rail?: Options<typeof PageActions>["extra"]
+  /** Whether that group stands in place of the Help group. */
+  railReplacesHelp?: boolean
   /** The top of the home page: see components/HomeHero.tsx. */
   hero: Options<typeof HomeHero>
 }
@@ -115,7 +117,13 @@ export async function createSite(site: SiteOptions) {
         RailToggle(),
         TableOfContents(),
         ...(base.defaults.right ?? []).filter((component) => component.name !== "TableOfContents"),
-        PageActions({ repository, branch, place: "rail", extra: site.rail }),
+        PageActions({
+          repository,
+          branch,
+          place: "rail",
+          extra: site.rail,
+          replaceHelp: site.railReplacesHelp,
+        }),
       ],
       beforeBody: [
         HomeHero(site.hero),
@@ -125,7 +133,13 @@ export async function createSite(site: SiteOptions) {
       afterBody: [
         ...(base.defaults.afterBody ?? []),
         // The same links under the article, for widths with no right-hand column.
-        PageActions({ repository, branch, place: "end" }),
+        PageActions({
+          repository,
+          branch,
+          place: "end",
+          extra: site.rail,
+          replaceHelp: site.railReplacesHelp,
+        }),
       ],
       footer: [],
     },

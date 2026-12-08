@@ -1428,6 +1428,15 @@ pre:has(:focus-visible) > .cs-copy {
   translate: 0.6rem 0;
   scale: 0.92;
 }
+// A block of one line is little taller than the button, so from the top corner
+// the button would sit against the bottom edge: it is centred instead, and the
+// label with it. Not with a transform, which the click's animation uses.
+pre:has(> code > [data-line]:only-of-type) {
+  & > .cs-copy,
+  & > .cs-copy-note {
+    top: calc(50% - #{$cs-copy-size} / 2);
+  }
+}
 .cs-copy[data-copied] + .cs-copy-note {
   opacity: 1;
   translate: 0 0;

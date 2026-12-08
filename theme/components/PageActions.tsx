@@ -6,9 +6,11 @@
 //   - `rail`, in the right-hand column under the table of contents and the
 //     graph, which stays in view while reading: groups of links, each under a
 //     small heading, with a line between the groups. Help, then the page itself
-//     (edit it, see its history), then `extra`, the group each site chooses.
+//     (edit it, see its history), then `extra`, a site's own group, if it has
+//     one. With `replaceHelp`, that group is first, in Help's place.
 //   - `end`, under the article, for the widths where that column is hidden: only
-//     the two links most worth keeping, where to ask and where to edit.
+//     the two links most worth keeping, where to ask (or, with `replaceHelp`,
+//     the first link of the site's group) and where to edit.
 
 import type { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "../../quartz/components/types"
 
@@ -30,8 +32,10 @@ interface Options {
   repository: string
   branch: string
   place: "rail" | "end"
-  /** The last group of the rail, which each site chooses. */
+  /** The site's own group of links, last in the rail. */
   extra?: Group
+  /** Show `extra` in place of the Help group. */
+  replaceHelp?: boolean
 }
 
 const Links = ({ links }: { links: Link[] }) => (
@@ -76,16 +80,18 @@ export default ((opts: Options) => {
     }
     const edit: Link = { text: "Edit this page", href: `${repo}/blob/${opts.branch}/${file}`, icon: "pencil" }
 
+    const own = opts.replaceHelp ? opts.extra : undefined
+
     if (opts.place === "end") {
       return (
         <aside class="cs-page-actions cs-page-actions-end" aria-label="About this page">
-          <Links links={[ask, edit]} />
+          <Links links={[own?.links[0] ?? ask, edit]} />
         </aside>
       )
     }
 
     const groups: Group[] = [
-      {
+      own ?? {
         title: "Help",
         links: [
           ask,
@@ -98,7 +104,7 @@ export default ((opts: Options) => {
         links: [edit, { text: "Page history", href: `${repo}/commits/${opts.branch}/${file}`, icon: "history" }],
       },
     ]
-    if (opts.extra) groups.push(opts.extra)
+    if (opts.extra && !own) groups.push(opts.extra)
 
     return (
       <aside class="cs-page-actions cs-page-actions-rail" aria-label="About this page">
