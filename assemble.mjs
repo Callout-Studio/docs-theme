@@ -16,7 +16,9 @@
 //      the `quartz` part of the site's site.json merged in. Its `configuration`
 //      (the site's name and address) goes into the configuration, and
 //      `plugins` maps a plugin's `source` to what changes in that plugin's
-//      entry (its options, for example).
+//      entry (its options, for example);
+//   5. takes Quartz's own og:site_name out of its <head>: it holds the short
+//      name, and theme/shareImages.tsx writes the full one.
 //
 // Step 4 reads YAML with Quartz's own `yaml` package, so it runs after
 // `npm ci` in the Quartz folder.
@@ -85,4 +87,14 @@ writeFileSync(
     "# and the site's site.json. Change those, not this file.\n" +
     YAML.stringify(config),
 )
+
+// 5. One og:site_name per page.
+const head = join(quartz, "quartz", "components", "Head.tsx")
+const markup = readFileSync(head, "utf8").replace(/^.*<meta name="og:site_name".*\n/m, "")
+if (markup.includes("og:site_name")) {
+  console.error("Quartz writes og:site_name in a new way: update step 5 of assemble.mjs.")
+  process.exit(1)
+}
+writeFileSync(head, markup)
+
 console.log(`Assembled ${config.configuration.pageTitle} in ${quartz}.`)
