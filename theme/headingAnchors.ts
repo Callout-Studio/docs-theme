@@ -40,7 +40,7 @@ export const HeadingAnchors = (): QuartzTransformerPluginInstance => ({
           if (node.tagName !== "a" || node.properties?.role !== "anchor") return
           delete node.properties.role
           node.properties.ariaHidden = "true"
-          node.properties.title = "Copy the link to this section"
+          node.properties.dataTip = "Copy the link to this section"
           const classes = node.properties.className
           node.properties.className = [
             ...(Array.isArray(classes) ? classes.filter((c) => c !== "internal") : []),

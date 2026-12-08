@@ -61,7 +61,7 @@ export default (() => {
       const button = document.createElement("button")
       button.type = "button"
       button.className = "cs-copy"
-      button.title = LABEL
+      button.dataset.tip = LABEL
       button.setAttribute("aria-label", LABEL)
       button.innerHTML = ICON
       const note = document.createElement("span")

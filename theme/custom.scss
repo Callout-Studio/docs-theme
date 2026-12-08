@@ -3377,12 +3377,23 @@ $cs-playing: ":where(a, button, summary, .cs-hero-eyebrow, .cs-chip)#{$cs-play}"
 // Titles and names stay on one line and are cut with "…"; the whole text is
 // then in a tooltip (theme/components/Tooltip.tsx, which lists the same
 // elements), on touch screens too.
+
+// Safari shows a tooltip of its own on any text cut with "…", on top of the
+// site's. An empty block inside the element stops it.
+@mixin cs-no-native-tooltip {
+  &::after {
+    content: "";
+    display: block;
+  }
+}
+
 @mixin cs-one-line {
   min-width: 0;
   max-width: 100%;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+  @include cs-no-native-tooltip;
 }
 
 .cs-nav .cs-nav-title,
@@ -3414,6 +3425,10 @@ $cs-playing: ":where(a, button, summary, .cs-hero-eyebrow, .cs-chip)#{$cs-play}"
 .page article :is(h1, h2, h3, h4, h5, h6):has(> .cs-heading-text) {
   display: flex;
   align-items: center;
+  // The span inside is the one that is cut, and has the empty block.
+  &::after {
+    content: none;
+  }
 }
 .cs-heading-text {
   @include cs-one-line;
@@ -3427,6 +3442,7 @@ $cs-playing: ":where(a, button, summary, .cs-hero-eyebrow, .cs-chip)#{$cs-play}"
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
+    @include cs-no-native-tooltip;
     &::before {
       display: inline-block;
       margin-right: 0.6rem;

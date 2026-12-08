@@ -26,7 +26,7 @@ const RailToggle: QuartzComponent = () => (
     class="cs-rail-toggle"
     aria-label="Side column"
     aria-expanded="true"
-    title={HIDE}
+    data-tip={HIDE}
     data-hide={HIDE}
     data-show={SHOW}
   >
@@ -47,7 +47,7 @@ RailToggle.afterDOMLoaded = `
   const sync = () => {
     for (const button of document.querySelectorAll(".cs-rail-toggle")) {
       button.setAttribute("aria-expanded", String(!hidden()))
-      button.title = hidden() ? button.dataset.show : button.dataset.hide
+      button.dataset.tip = hidden() ? button.dataset.show : button.dataset.hide
     }
   }
   const toggle = () => {

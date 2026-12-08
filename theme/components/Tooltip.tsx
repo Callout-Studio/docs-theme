@@ -2,9 +2,14 @@
 // line"). When one is cut, resting the pointer on it, or reaching it with the
 // keyboard, shows the whole text in a tooltip. A text that fits shows none.
 //
-// Nothing has to be added to the markup: the elements are found by CLIPPED
-// below, the plugin's own (search results, the site's name, the headings) too.
-// A new kind of one-line title goes both there and in custom.scss.
+// A control that needs a hint carries it in data-tip, and shows it in the same
+// box. Use that instead of title, whose tooltip is the system's and looks
+// different.
+//
+// Nothing has to be added to the markup for a cut title: the elements are found
+// by CLIPPED below, the plugin's own (search results, the site's name, the
+// headings) too. A new kind of one-line title goes both there and in
+// custom.scss.
 //
 // One box for the whole site, shown as a popover: it is in the top layer, above
 // the search window, the full graph and the drawer, and no column clips it. It
@@ -56,10 +61,16 @@ if (!window.__csTooltip) {
 
   const cut = (element) => element.scrollWidth > element.clientWidth + 1
 
-  // The cut text at this node: the element it is in, or, from the rest of a
-  // link or a summary (its number, its padding), the one inside it.
+  // What the box says on this element: its hint, or its own text when cut.
+  const tip = (element) => element.dataset.tip || (cut(element) ? element.textContent.trim() : "")
+
+  // The element with something to say at this node: one with a hint, or the cut
+  // text it is in, or, from the rest of a link or a summary (its number, its
+  // padding), the one inside it.
   function owner(node) {
-    if (!(node instanceof Element) || node.closest(".cs-heading-link")) return null
+    if (!(node instanceof Element)) return null
+    const hinted = node.closest("[data-tip]")
+    if (hinted) return hinted
     const own = node.closest(CLIPPED)
     const inside = own ? [] : [...(node.closest("a, summary")?.querySelectorAll(CLIPPED) ?? [])]
     return [own, ...inside].find((element) => element && cut(element)) ?? null
@@ -94,9 +105,10 @@ if (!window.__csTooltip) {
   }
 
   function open(element) {
-    if (!element.isConnected || !cut(element)) return
+    const text = element.isConnected && tip(element)
+    if (!text) return
     ensure()
-    box.textContent = element.textContent.trim()
+    box.textContent = text
     // Shown again each time, so it is above whatever opened since.
     if (box.matches(":popover-open")) box.hidePopover()
     box.showPopover()
@@ -139,7 +151,10 @@ if (!window.__csTooltip) {
     })
     // A finger cannot hover: a tap on a title that leads nowhere shows it.
     document.addEventListener("click", (event) => {
-      if (!touched || !(event.target instanceof Element) || event.target.closest("a, summary, button")) return
+      if (!(event.target instanceof Element)) return
+      // A control's hint may change when it is pressed, from the keyboard too.
+      if (event.target.closest("[data-tip]")) close()
+      if (!touched || event.target.closest("a, summary, button")) return
       const element = owner(event.target)
       if (element) schedule(element, true)
     })

@@ -96,7 +96,12 @@ export default ((opts: Options) => {
         )}
         {stamp &&
           (history ? (
-            <a class="cs-chip" href={history} title="See what changed in this page">
+            <a
+              class="cs-chip"
+              href={history}
+              aria-description="See what changed in this page"
+              data-tip="See what changed in this page"
+            >
               {stamp}
             </a>
           ) : (
