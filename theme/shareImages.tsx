@@ -28,6 +28,11 @@ import { chapterGroups } from "./components/chapters"
 import { pictureOf } from "./components/PageHeader"
 import { BAND, BANNER, HEIGHT, ShareImage, WIDTH, svgUri } from "./components/ogImage"
 
+// The site's full name, for a shared link: pageTitleSuffix without its bar.
+// pageTitle is the short one, which fits beside the logo.
+const fullName = (cfg: { pageTitle: string; pageTitleSuffix?: string }) =>
+  cfg.pageTitleSuffix?.replace(/^\s*\|\s*/, "") || cfg.pageTitle
+
 export interface ShareImagesOptions {
   /** The home page's picture: the hero's heading (its accent in purple) and the hero's picture. */
   home: { heading: string; accent?: string; image?: string }
@@ -105,7 +110,7 @@ async function render(ctx: BuildCtx, page: QuartzPluginData, allFiles: QuartzPlu
   const slug = page.slug as string
   const cfg = ctx.cfg.configuration
   const { fonts, logo } = load()
-  const site = { logo, siteName: cfg.pageTitle }
+  const site = { logo, siteName: fullName(cfg) }
 
   let image: ShareImage
   if (slug === HOME) {
@@ -151,7 +156,7 @@ export const ShareImages = (opts: ShareImagesOptions): QuartzEmitterPluginInstan
           const url = `https://${baseUrl}/${imageOf(page.filePath ? (page.slug as string) : HOME)}.jpg`
           return (
             <>
-              <meta property="og:site_name" content={ctx.cfg.configuration.pageTitle} />
+              <meta property="og:site_name" content={fullName(ctx.cfg.configuration)} />
               <meta property="og:image" content={url} />
               <meta property="og:image:secure_url" content={url} />
               <meta property="og:image:type" content="image/jpeg" />

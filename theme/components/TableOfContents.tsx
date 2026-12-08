@@ -22,7 +22,8 @@ interface TocEntry {
 
 const TableOfContents: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
   const toc = (fileData as { toc?: TocEntry[] }).toc
-  if (!toc) return null
+  // Not on the home page: the chapter list beside it already shows what it holds.
+  if (!toc?.length || fileData.slug === "index") return null
   return (
     <nav class="toc" aria-labelledby="cs-toc-title">
       <h3 class="toc-header" id="cs-toc-title">

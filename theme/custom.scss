@@ -1234,6 +1234,8 @@ $cs-search-radius: 16px;
   // its edge; the scroll area does the scrolling, with room for the ring.
   overflow: visible;
   & .toc-header {
+    // A long list shrinks the column's box; the heading keeps its height.
+    flex: none;
     margin: 0 0 0.6rem;
     font-size: 0.75rem;
     letter-spacing: 0.06em;
