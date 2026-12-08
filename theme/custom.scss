@@ -1497,6 +1497,10 @@ pre:has(> code > [data-line]:only-of-type) {
   padding: 0.1em 0.35em;
   font-size: 0.875em;
 }
+// Marked by shortCode.ts.
+:not(pre) > code.cs-nowrap {
+  white-space: nowrap;
+}
 
 // ---------------------------------------------------------------- tables
 

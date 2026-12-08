@@ -34,6 +34,7 @@ import { FontPreload } from "./fontPreload"
 import { HeadingAnchors } from "./headingAnchors"
 import { LazyImages } from "./lazyImages"
 import { ShareImages } from "./shareImages"
+import { ShortCode } from "./shortCode"
 import { SiteIcons } from "./siteIcons"
 
 type Options<T extends (...args: never[]) => unknown> = NonNullable<Parameters<T>[0]>
@@ -70,6 +71,7 @@ export async function createSite(site: SiteOptions) {
     ChapterGroups({ hideOnHome: site.hideChapterTables }),
     HeadingAnchors(),
     LazyImages(),
+    ShortCode(),
     FontPreload(),
     SiteIcons(),
   )
