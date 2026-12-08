@@ -127,24 +127,19 @@ function rewriteTarget(target, pageRepoPath) {
 }
 
 /**
- * The line with every `code span` (backticks included) blanked out, same length.
- * A link whose text is code, like [`src/main.ts`](../../src/main.ts), still
- * matches; a link written inside code does not.
+ * Every `code span` in a line: where it starts and ends, backticks included,
+ * and how many backticks open it. A run of backticks opens a span that closes
+ * at the next run of exactly as many; a run with no such partner is text.
  */
-function maskCodeSpans(line) {
-	let masked = "";
+function codeSpans(line) {
+	const spans = [];
 	let at = 0;
 	while (at < line.length) {
 		const tick = line.indexOf("`", at);
-		if (tick === -1) {
-			masked += line.slice(at);
-			break;
-		}
-		masked += line.slice(at, tick);
+		if (tick === -1) break;
 		let runEnd = tick;
 		while (line[runEnd] === "`") runEnd++;
 		const run = runEnd - tick;
-		// The span closes at the next run of exactly as many backticks.
 		let close = -1;
 		for (let search = runEnd; search < line.length; ) {
 			const next = line.indexOf("`", search);
@@ -158,14 +153,28 @@ function maskCodeSpans(line) {
 			search = end;
 		}
 		if (close === -1) {
-			masked += line.slice(tick, runEnd);
 			at = runEnd;
 		} else {
-			masked += "x".repeat(close - tick);
+			spans.push({ start: tick, end: close, run });
 			at = close;
 		}
 	}
-	return masked;
+	return spans;
+}
+
+/**
+ * The line with every `code span` (backticks included) blanked out, same length.
+ * A link whose text is code, like [`src/main.ts`](../../src/main.ts), still
+ * matches; a link written inside code does not.
+ */
+function maskCodeSpans(line) {
+	let masked = "";
+	let at = 0;
+	for (const { start, end } of codeSpans(line)) {
+		masked += line.slice(at, start) + "x".repeat(end - start);
+		at = end;
+	}
+	return masked + line.slice(at);
 }
 
 // [text](target "title") and ![alt](target), allowing one level of brackets in the text.
@@ -209,8 +218,22 @@ const escapeHtml = (value) =>
 	value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 // A callout token: [!id], [!id|metadata], and for inline callouts {text} after it.
-const TOKEN = /\[!([^\]|\s]+)((?:\|[^\]]*)?)\](?:\{([^}]*)\})?/g;
+const TOKEN = /\[!([^\]|\s]+)((?:\|[^\]]*)?)\](?:\{([^}]*)\})?/dg;
 const HEADING_CALLOUT = /^(#{1,6})[ \t]+\[!([^\]|\s]+)((?:\|[^\]]*)?)\][ \t]*(.*)$/;
+
+/** Text as HTML, its `code spans` as <code> the way a note shows them. */
+function textWithCode(text) {
+	let html = "";
+	let at = 0;
+	for (const { start, end, run } of codeSpans(text)) {
+		let code = text.slice(start + run, end - run);
+		// One space on each side is padding (` `` `` ` shows two backticks).
+		if (code.length > 1 && code.startsWith(" ") && code.endsWith(" ") && code.trim() !== "") code = code.slice(1, -1);
+		html += `${escapeHtml(text.slice(at, start))}<code>${escapeHtml(code)}</code>`;
+		at = end;
+	}
+	return html + escapeHtml(text.slice(at));
+}
 
 /** "mark" → "Mark", the way Obsidian titles a callout without its own title. */
 const titleOf = (id) => id.charAt(0).toUpperCase() + id.slice(1);
@@ -221,20 +244,30 @@ const metadataAttribute = (pipe) => {
 const calloutParts = (id, pipe, title) =>
 	`data-callout="${escapeHtml(id.toLowerCase())}"${metadataAttribute(pipe)}>` +
 	`<span class="callout-icon" aria-hidden="true"></span>` +
-	`<span class="callout-title-inner">${escapeHtml(title)}</span>`;
+	`<span class="callout-title-inner">${textWithCode(title)}</span>`;
 
-/** A line of text with its inline callouts drawn as pills and its `code` kept. */
+/**
+ * A line of text with its inline callouts drawn as pills and its `code` kept.
+ * As in a note, the callouts are looked for with the code spans blanked out:
+ * `[!tip]` in backticks stays code, and a brace in code does not close {text}.
+ */
 function inlinePreview(line) {
+	const masked = maskCodeSpans(line);
 	let html = "";
 	let at = 0;
-	const plain = (value) => escapeHtml(value).replace(/`([^`]+)`/g, "<code>$1</code>");
-	for (const match of line.matchAll(TOKEN)) {
-		html += plain(line.slice(at, match.index));
-		const [, id, pipe, text] = match;
-		html += `<span class="callout cs-inline-callout" ${calloutParts(id, pipe, text ?? titleOf(id))}</span>`;
-		at = match.index + match[0].length;
+	for (const match of masked.matchAll(TOKEN)) {
+		const [start, end] = match.indices[0];
+		const textAt = match.indices[3];
+		// The [!id] itself half in code, like [!a`b`]: not a callout.
+		const headEnd = textAt ? textAt[0] - 1 : end;
+		if (masked.slice(start, headEnd) !== line.slice(start, headEnd)) continue;
+		const [, id, pipe] = match;
+		const title = textAt ? line.slice(textAt[0], textAt[1]) : titleOf(id);
+		html += textWithCode(line.slice(at, start));
+		html += `<span class="callout cs-inline-callout" ${calloutParts(id, pipe, title)}</span>`;
+		at = end;
 	}
-	return html + plain(line.slice(at));
+	return html + textWithCode(line.slice(at));
 }
 
 /**
