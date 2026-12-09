@@ -217,7 +217,10 @@ article {
     max-width: 100%;
     height: auto;
     margin: 1.5rem auto;
-    border-radius: var(--cs-radius);
+    // Small on purpose: the screenshots (SVG) bring their own rounded frame
+    // and gray border. A radius as large as theirs clips that border at the
+    // corners, and more so once the image is scaled down.
+    border-radius: 4px;
   }
   // Room between the items of a list, numbered or not, inside a callout too:
   // each item reads as a step or a point of its own. A list inside an item
